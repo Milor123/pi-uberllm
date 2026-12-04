@@ -151,9 +151,11 @@ offer instead of failing. Note that MartLLM rejects the spellings `"off"` and
 `"disabled"` with HTTP 400 — Pi sends `"none"`, so this never triggers, and the
 `"openai"` format has no equivalent for a disabled level anyway.
 
-Models are filtered to `type: "chat"`, `available: true` and `nsfw: false`.
-MartLLM's `available` flag is live marketplace state: a model with no seller
-right now answers `503 no_available_provider`, so it is not offered.
+Models are filtered to `type: "chat"` and `available: true`. Uncensored
+models (MartLLM flags them `nsfw: true`) are listed like any other model —
+the `-uncensored` suffix in the model id is the label. MartLLM's `available`
+flag is live marketplace state: a model with no seller right now answers
+`503 no_available_provider`, so it is not offered.
 
 ### Price floors and `max_price_exceeded`
 

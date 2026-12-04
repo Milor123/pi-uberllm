@@ -1,7 +1,7 @@
-# pi-uberllm
+# MartLLM for Pi
 
 A [Pi](https://pi.dev) extension that adds [MartLLM](https://martllm.com) (formerly
-UberLLM) as a model provider.
+**UberLLM**) as a model provider.
 
 <img width="825" height="495" alt="MartLLM models listed in Pi's /model picker" src="https://github.com/user-attachments/assets/cdf19f0e-1b14-4490-879e-b74de656c0c0" />
 
@@ -17,11 +17,13 @@ maintain by hand.
 The catalog is refreshed at startup and on every new session, so models that
 appear or disappear on MartLLM's marketplace show up without restarting Pi.
 
-> **The name.** MartLLM was called UberLLM until November 2026. The package, the
-> provider ids (`uberllm`, `uberllm-anthropic`) and the `UBERLLM_API_KEY`
-> variable keep the old spelling on purpose: existing installs, saved sessions
-> and `defaultProvider` settings already use it, and renaming them would break
-> every one of them for no benefit. `MARTLLM_API_KEY` is also accepted.
+> **The name.** MartLLM was called UberLLM until November 2026. The package stays
+> `pi-uberllm` on npm and GitHub (that is the name installs already reference),
+> and the provider ids (`uberllm`, `uberllm-anthropic`) and the
+> `UBERLLM_API_KEY` variable keep the old spelling for the same reason: existing
+> installs, saved sessions and `defaultProvider` settings already use them, and
+> renaming them would break every one of them for no benefit. `MARTLLM_API_KEY`
+> is also accepted.
 
 ## Install
 

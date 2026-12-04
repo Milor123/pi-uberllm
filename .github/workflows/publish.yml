@@ -3,6 +3,12 @@ name: publish
 # Publishes to npm when a version tag is pushed. The npm page is what makes the
 # package discoverable in the Pi gallery (it indexes npm by the `pi-package`
 # keyword), so this workflow is what keeps the listing current.
+#
+# Publishing uses npm trusted publishing (OIDC): npm trusts this exact
+# repository and workflow filename, and the job authenticates with a short-lived
+# GitHub-signed token instead of a long-lived NPM_TOKEN secret. npm deprecated
+# 2FA-bypass tokens (see github.blog 2026-07-08); new tokens can no longer opt
+# in, and direct publish with them ends January 2027.
 on:
   push:
     tags:
@@ -11,8 +17,8 @@ on:
 
 permissions:
   contents: read
-  # Required for npm provenance: the signed attestation that links the tarball
-  # to this exact commit and workflow run.
+  # Required for trusted publishing: the OIDC token npm validates is minted by
+  # this exact permission.
   id-token: write
 
 jobs:
@@ -29,16 +35,15 @@ jobs:
       # Never publish something that does not pass its own tests.
       - run: npm test
 
-      # Until NPM_TOKEN exists this skips with a notice instead of failing, so a
-      # tag push stays green. GitHub does not allow a secret in a step-level
-      # `if`, hence the shell check.
-      - name: Publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -z "$NODE_AUTH_TOKEN" ]; then
-            echo "::notice::NPM_TOKEN is not set, skipping publish. Add it with: gh secret set NPM_TOKEN"
-            exit 0
-          fi
-          # --provenance signs the tarball against this repository and commit.
+      # --provenance publishes a signed link between the tarball and this run;
+      # with trusted publishing configured, the same OIDC identity also
+      # authorizes the PUT. No NPM_TOKEN secret is involved.
+      #
+      # NODE_AUTH_TOKEN is unset because actions/setup-node writes a placeholder
+      # _authToken into .npmrc when no secret is configured, and that placeholder
+      # confuses npm's OIDC path (actions/setup-node#1440). npm also signs
+      # provenance automatically under trusted publishing; the flag stays as a
+      # no-op reminder.
+      - run: |
+          unset NODE_AUTH_TOKEN
           npm publish --provenance --access public

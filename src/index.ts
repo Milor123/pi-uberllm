@@ -152,7 +152,7 @@ export default async function martllm(pi: ExtensionAPI): Promise<void> {
     const apiKey = apiKeyExpression();
 
     pi.registerProvider(OPENAI_PROVIDER_ID, {
-      name: "MartLLM",
+      name: "MartLLM (ex-UberLLM)",
       baseUrl: OPENAI_BASE_URL,
       api: "openai-completions",
       apiKey,
@@ -161,7 +161,7 @@ export default async function martllm(pi: ExtensionAPI): Promise<void> {
     });
 
     pi.registerProvider(ANTHROPIC_PROVIDER_ID, {
-      name: "MartLLM (Anthropic)",
+      name: "MartLLM Anthropic (ex-UberLLM)",
       baseUrl: ANTHROPIC_BASE_URL,
       api: "anthropic-messages",
       apiKey,

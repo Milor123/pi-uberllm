@@ -118,8 +118,9 @@ export function buildCatalog(entries: MartLLMModel[]): MartLLMCatalog {
     .filter((entry) => (entry.type ?? "chat") === "chat")
     // `available: false` means nobody serves it right now (503 on request).
     .filter((entry) => entry.available !== false)
-    // Adult/uncensored models, per UberLLM's own nsfw flag.
-    .filter((entry) => entry.nsfw !== true)
+    // nsfw/uncensored models ship by default: they are MartLLM's selling
+    // point, and every uncensored model id carries the "-uncensored" label,
+    // so users can spot (and avoid) them without any configuration.
     .map(toPiChatModel)
     .sort((a, b) => a.id.localeCompare(b.id));
 

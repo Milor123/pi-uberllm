@@ -19,16 +19,19 @@ function entry(overrides: Partial<MartLLMModel> & { id: string }): MartLLMModel 
   return overrides;
 }
 
-test("keeps only chat models that are available and not nsfw", () => {
+test("keeps only chat models that are available, nsfw included", () => {
   const catalog = buildCatalog([
     entry({ id: "vendor/good" }),
     entry({ id: "vendor/video-model", type: "video" }),
     entry({ id: "vendor/sold-out", available: false }),
-    entry({ id: "vendor/adult", nsfw: true }),
+    // Uncensored models are MartLLM's selling point and ship by default; the
+    // model id itself carries the "-uncensored" label, so no separate flag is
+    // needed for a user to tell them apart.
+    entry({ id: "vendor/deepseek-uncensored", nsfw: true }),
   ]);
 
   const ids = [...catalog.openAi, ...catalog.anthropic].map((model) => model.id);
-  assert.deepEqual(ids, ["vendor/good"]);
+  assert.deepEqual(ids, ["vendor/deepseek-uncensored", "vendor/good"]);
 });
 
 test("routes anthropic/* to the Anthropic surface and everything else to the OpenAI surface", () => {

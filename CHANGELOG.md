@@ -5,6 +5,24 @@ version it saw, under "Extension Updates". For that reason every released
 version needs a `## [x.y.z]` heading — the version must match `package.json`, or
 nothing is shown.
 
+## [0.3.1]
+
+### Added
+
+- **Uncensored models are back in the catalog, by default.** MartLLM's
+  uncensored models (the `-uncensored` suffix in the model id is the label)
+  are its selling point, so they are listed like any other model now — no
+  configuration needed. The list had been excluding every model MartLLM
+  flags as `nsfw`.
+
+### Changed
+
+- The provider is displayed as **MartLLM (ex-UberLLM)** and **MartLLM
+  Anthropic (ex-UberLLM)** in the `/model` picker, so searching for either
+  "martllm" or "uberllm" finds both providers. Provider ids are unchanged
+  (`uberllm`, `uberllm-anthropic`), so settings and saved sessions keep
+  working.
+
 ## [0.3.0]
 
 MartLLM renamed the service (it was UberLLM until November 2026). This release

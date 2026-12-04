@@ -12,10 +12,10 @@ import {
   openAiCompat,
   surfaceOf,
   toPiChatModel,
-  type UberLLMModel,
+  type MartLLMModel,
 } from "../src/catalog.ts";
 
-function entry(overrides: Partial<UberLLMModel> & { id: string }): UberLLMModel {
+function entry(overrides: Partial<MartLLMModel> & { id: string }): MartLLMModel {
   return overrides;
 }
 

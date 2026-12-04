@@ -5,6 +5,38 @@ version it saw, under "Extension Updates". For that reason every released
 version needs a `## [x.y.z]` heading — the version must match `package.json`, or
 nothing is shown.
 
+## [0.3.0]
+
+MartLLM renamed the service (it was UberLLM until November 2026). This release
+follows the new domain and adds a retry for a busy marketplace.
+
+### Added
+
+- **A busy model no longer stops your session.** When every seller of a model is
+  busy, MartLLM answers `503 no_available_provider` and asks you to try again in
+  a few seconds. Pi's own retry budget can be spent before that answer arrives,
+  and a run that ends in error simply stops, so the original request is resumed
+  for you: at most two extra attempts, waiting 3 s and then 6 s, on the same
+  model with the same request. Nothing to configure.
+- `MARTLLM_API_KEY` is read first, then `UBERLLM_API_KEY`. Existing installs
+  keep working unchanged.
+
+### Changed
+
+- Requests go to `api.martllm.com`. `api.uberllm.dev` still answers, but the new
+  domain is where the service lives now.
+- The provider is displayed as **MartLLM** (and **MartLLM (Anthropic)**) in the
+  `/model` picker.
+- `400 max_price_exceeded` is deliberately **not** retried: it means nobody sells
+  the model within your key's price limit, so a retry would return the same
+  answer. The error message explains what to change.
+
+### Unchanged on purpose
+
+- The provider ids stay `uberllm` and `uberllm-anthropic`, and the environment
+  variable `UBERLLM_API_KEY` stays supported. Renaming them would break saved
+  sessions and `defaultProvider` settings for no benefit.
+
 ## [0.2.1]
 
 Packaging release. No runtime behaviour changed.

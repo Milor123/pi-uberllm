@@ -1,68 +1,81 @@
 # pi-uberllm
 
-A [Pi](https://pi.dev) extension that adds [UberLLM](https://uberllm.dev) as a model provider.
+A [Pi](https://pi.dev) extension that adds [MartLLM](https://martllm.com) (formerly
+UberLLM) as a model provider.
 
-<img width="825" height="495" alt="UberLLM models listed in Pi's /model picker" src="https://github.com/user-attachments/assets/cdf19f0e-1b14-4490-879e-b74de656c0c0" />
+<img width="825" height="495" alt="MartLLM models listed in Pi's /model picker" src="https://github.com/user-attachments/assets/cdf19f0e-1b14-4490-879e-b74de656c0c0" />
 
-It reads UberLLM's live model catalog and registers it with Pi, so every model
-UberLLM serves shows up in the `/model` picker. There is no model list to
+It reads MartLLM's live model catalog and registers it with Pi, so every model
+MartLLM serves shows up in the `/model` picker. There is no model list to
 maintain by hand.
 
-| Provider | UberLLM surface | Models |
+| Provider | MartLLM surface | Models |
 | --- | --- | --- |
-| `uberllm` | OpenAI-compatible — `https://api.uberllm.dev/v1` | every chat model UberLLM serves |
-| `uberllm-anthropic` | Anthropic-compatible — `https://api.uberllm.dev` | `anthropic/*` (Claude) |
+| `uberllm` | OpenAI-compatible — `https://api.martllm.com/v1` | every chat model MartLLM serves |
+| `uberllm-anthropic` | Anthropic-compatible — `https://api.martllm.com` | `anthropic/*` (Claude) |
 
 The catalog is refreshed at startup and on every new session, so models that
-appear or disappear on UberLLM's marketplace show up without restarting Pi.
+appear or disappear on MartLLM's marketplace show up without restarting Pi.
+
+> **The name.** MartLLM was called UberLLM until November 2026. The package, the
+> provider ids (`uberllm`, `uberllm-anthropic`) and the `UBERLLM_API_KEY`
+> variable keep the old spelling on purpose: existing installs, saved sessions
+> and `defaultProvider` settings already use it, and renaming them would break
+> every one of them for no benefit. `MARTLLM_API_KEY` is also accepted.
 
 ## Install
 
 ```bash
-pi install git:github.com/Milor123/pi-uberllm
+pi install npm:pi-uberllm
 ```
 
 Pin a version instead of tracking the default branch:
 
 ```bash
-pi install git:github.com/Milor123/pi-uberllm@v0.2.1
+pi install npm:pi-uberllm@0.3.0
+```
+
+The git source works the same way:
+
+```bash
+pi install git:github.com/Milor123/pi-uberllm@v0.3.0
 ```
 
 To try it for one invocation without adding it to your settings:
 
 ```bash
-pi -e git:github.com/Milor123/pi-uberllm
+pi -e npm:pi-uberllm
 ```
 
 ## Setup
 
-Set your UberLLM API key once. It starts with `ull_` and is created at
-<https://uberllm.dev/dashboard/keys>.
+Set your MartLLM API key once. It starts with `ull_` and is created at
+<https://martllm.com/dashboard/keys>. `MARTLLM_API_KEY` is read first, then
+`UBERLLM_API_KEY` for installs that predate the rename.
 
 ```powershell
 # Windows (persistent, user scope)
-setx UBERLLM_API_KEY "ull_your_key_here"
+setx MARTLLM_API_KEY "ull_your_key_here"
 ```
 
 ```bash
 # macOS / Linux
-export UBERLLM_API_KEY="ull_your_key_here"
+export MARTLLM_API_KEY="ull_your_key_here"
 ```
 
 Restart your terminal and Pi afterwards. Then run `/model` and pick anything
-under `UberLLM`.
+under `MartLLM`.
 
 **Is it plug and play?** Yes, after those two steps: install the package and set
 the key. You do **not** need to edit `models.json`, `settings.json` or
-`auth.json`, and the key is never written to a config file — the extension
-declares `apiKey: "$UBERLLM_API_KEY"` and Pi resolves it from the environment.
+`auth.json`, and the key is never written to a config file.
 
 Alternatively, run `/login` and pick `uberllm` to store the key through Pi
 instead of using an environment variable.
 
 ## Why two providers
 
-UberLLM speaks both wire formats, and the split is not cosmetic — it decides
+MartLLM speaks both wire formats, and the split is not cosmetic — it decides
 whether prompt caching works.
 
 Anthropic-style prompt caching needs `cache_control` markers on the request. Pi
@@ -71,9 +84,9 @@ OpenAI-compatible one. Routing Claude through `/v1/messages` keeps caching in
 Pi's hands instead of relying on the aggregator to inject it, which is the
 difference between paying cache-read rates and paying full input rates.
 
-UberLLM publishes `cache_read_usd` and `cache_write_usd` per model, and both are
+MartLLM publishes `cache_read_usd` and `cache_write_usd` per model, and both are
 mapped into Pi's model cost. Without that mapping Pi reports cached tokens at
-the input rate and the session total does not match the UberLLM bill.
+the input rate and the session total does not match the MartLLM bill.
 
 Prompt cache warming is deliberately **off**. A warm-up request is a billed
 request against prepaid credit, so this extension leaves `promptCache` unset. To
@@ -83,18 +96,44 @@ opt in, add `promptCache: { short: 300, long: 3600 }` to the model in
 To see whether caching is actually happening, set `"showCacheMissNotices": true`
 in Pi's `settings.json`.
 
+## Busy marketplace: retries
+
+MartLLM is a marketplace where several sellers offer the same model. When none
+of them has room, a request answers
+
+```
+503 no_available_provider
+```
+
+and says to try again shortly. The condition is transient: a few seconds later
+another seller usually has room. Pi's own retry budget can be spent before the
+answer arrives, and a run that ends in error simply stops — in an interactive
+session the only way forward is to send the prompt again by hand.
+
+This extension resumes the request for you. It watches the last provider status
+and, at Pi's final actionable boundary, asks for a bounded continuation with a
+wait first, because an immediate retry lands in the same empty window.
+
+- **Retried:** `503` only, on the two providers this extension registers.
+- **Not retried:** request errors such as `400 max_price_exceeded` or
+  `400 model_not_found`. Repeating those produces the same answer and only
+  makes you wait.
+- **Bounded:** at most 2 extra attempts, waiting 3 s and then 6 s.
+- **Nothing else changes:** no model switch, no request rewrite, no setting to
+  configure.
+
 ## Compatibility notes
 
 Pi's guidance is to set compatibility flags only for differences verified
 against the real service, never because an endpoint advertises compatibility.
 This extension sets exactly one, in `src/catalog.ts`:
 
-- `supportsDeveloperRole: false` on the OpenAI-compatible surface. UberLLM
+- `supportsDeveloperRole: false` on the OpenAI-compatible surface. MartLLM
   rejects OpenAI's `developer` role with
   `developer is not one of ['system', 'assistant', 'user', 'tool', 'function']`,
   and Pi auto-detects the flag as enabled for a base URL it does not know.
 
-Reasoning uses the OpenRouter wire format, because UberLLM documents its catalog
+Reasoning uses the OpenRouter wire format, because MartLLM documents its catalog
 as OpenRouter-shaped and uses OpenRouter's names in `supported_parameters`.
 
 Every Pi thinking level was verified against the live service:
@@ -105,14 +144,29 @@ Every Pi thinking level was verified against the live service:
 | `minimal` … `max` | `reasoning: { effort: "<level>" }` | accepted |
 
 No `thinkingLevelMap` is needed, because every Pi level maps 1:1. When a model
-does not offer the level you picked, UberLLM returns the nearest level it does
-offer instead of failing. Note that UberLLM rejects the spellings `"off"` and
+does not offer the level you picked, MartLLM returns the nearest level it does
+offer instead of failing. Note that MartLLM rejects the spellings `"off"` and
 `"disabled"` with HTTP 400 — Pi sends `"none"`, so this never triggers, and the
 `"openai"` format has no equivalent for a disabled level anyway.
 
 Models are filtered to `type: "chat"`, `available: true` and `nsfw: false`.
-UberLLM's `available` flag is live marketplace state: a model with no seller
+MartLLM's `available` flag is live marketplace state: a model with no seller
 right now answers `503 no_available_provider`, so it is not offered.
+
+### Price floors and `max_price_exceeded`
+
+A MartLLM key can be limited to sellers priced a set percentage below the
+official price. When nobody sells at that price the account's rule allows, the
+request answers
+
+```
+400 max_price_exceeded
+```
+
+This extension does not retry it and does not raise the limit for you: the limit
+belongs to your key, and silently overriding it would spend more than you asked.
+Change it at <https://martllm.com/dashboard/keys> if you want cheaper models
+back.
 
 ## Development
 
@@ -120,9 +174,9 @@ right now answers `503 no_available_provider`, so it is not offered.
 npm test
 ```
 
-The mapping logic lives in `src/catalog.ts` with no network access and no Pi
-runtime dependency, so it is unit tested directly. `src/index.ts` owns fetching
-and provider registration.
+The mapping lives in `src/catalog.ts` and the retry policy in `src/retry.ts`,
+both with no network access and no Pi runtime dependency, so they are unit
+tested directly. `src/index.ts` owns fetching, registration and event wiring.
 
 To work on it against your own Pi install, point a directory at the repository.
 On Windows a junction works and needs no privileges:

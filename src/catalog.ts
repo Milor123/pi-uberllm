@@ -12,7 +12,7 @@ export const ANTHROPIC_MODEL_PREFIX = "anthropic/";
 export type Surface = "openai" | "anthropic";
 
 /** Only the fields this extension reads from an UberLLM /v1/models entry. */
-export interface UberLLMModel {
+export interface MartLLMModel {
   id: string;
   display_name?: string;
   type?: string;
@@ -32,7 +32,7 @@ export interface UberLLMModel {
 }
 
 /** The catalog split by the surface each model is registered on. */
-export interface UberLLMCatalog {
+export interface MartLLMCatalog {
   openAi: ProviderChatModelConfig[];
   anthropic: ProviderChatModelConfig[];
 }
@@ -41,7 +41,7 @@ function finiteNumber(value: unknown): number | undefined {
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
 
-export function surfaceOf(entry: UberLLMModel): Surface {
+export function surfaceOf(entry: MartLLMModel): Surface {
   return entry.id.startsWith(ANTHROPIC_MODEL_PREFIX) ? "anthropic" : "openai";
 }
 
@@ -53,7 +53,7 @@ export function surfaceOf(entry: UberLLMModel): Surface {
  *   "developer is not one of ['system', 'assistant', 'user', 'tool', 'function']"
  * and Pi auto-detects that flag as enabled for a base URL it does not know.
  */
-export function openAiCompat(entry: UberLLMModel): ProviderChatModelConfig["compat"] {
+export function openAiCompat(entry: MartLLMModel): ProviderChatModelConfig["compat"] {
   // UberLLM documents its catalog as OpenRouter-shaped ("tools built for
   // OpenRouter's list read ours as is") and its supported_parameters use
   // OpenRouter's names, so reasoning travels in the OpenRouter wire format.
@@ -78,7 +78,7 @@ export function openAiCompat(entry: UberLLMModel): ProviderChatModelConfig["comp
 }
 
 /** Maps one UberLLM chat entry to a Pi chat model config. */
-export function toPiChatModel(entry: UberLLMModel): ProviderChatModelConfig {
+export function toPiChatModel(entry: MartLLMModel): ProviderChatModelConfig {
   const pricing = entry.pricing ?? {};
   const readsImages = (entry.input_modalities ?? ["text"]).includes("image");
 
@@ -111,7 +111,7 @@ export function toPiChatModel(entry: UberLLMModel): ProviderChatModelConfig {
 }
 
 /** Filters UberLLM's catalog down to chat models Pi can actually call. */
-export function buildCatalog(entries: UberLLMModel[]): UberLLMCatalog {
+export function buildCatalog(entries: MartLLMModel[]): MartLLMCatalog {
   const models = entries
     // Chat models only: image, video, music, speech and transcription models
     // are served on their own routes and cannot answer /chat/completions.

@@ -1,7 +1,7 @@
 {
   "name": "pi-uberllm",
-  "version": "0.2.1",
-  "description": "UberLLM model provider for Pi: live model catalog over both the OpenAI-compatible and the Anthropic-compatible UberLLM surfaces.",
+  "version": "0.3.0",
+  "description": "MartLLM (formerly UberLLM) model provider for Pi: live model catalog over both the OpenAI-compatible and the Anthropic-compatible MartLLM surfaces.",
   "keywords": [
     "pi",
     "pi-package",
@@ -29,7 +29,7 @@
     ]
   },
   "scripts": {
-    "test": "node --test test/catalog.test.ts"
+    "test": "node --test test/"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*"

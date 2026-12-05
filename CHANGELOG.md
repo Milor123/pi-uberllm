@@ -5,6 +5,19 @@ version it saw, under "Extension Updates". For that reason every released
 version needs a `## [x.y.z]` heading — the version must match `package.json`, or
 nothing is shown.
 
+## [0.4.0]
+
+### Changed
+
+- **Provider ids renamed: `martllm-uber` and `martllm-uber-anthropic`** (were
+  `uberllm` and `uberllm-anthropic`). The `/model` picker shows them as
+  `[martllm-uber]` / `[martllm-uber-anthropic]`, and each id carries both the
+  new and the old spelling, so searching "martllm" or "uberllm" finds every
+  model. **This is a breaking change**: sessions and `defaultProvider` settings
+  saved under the old ids no longer match — pick the model again once (or set
+  `"defaultProvider": "martllm-uber"`), then everything works as before. The
+  npm package name (`pi-uberllm`) and `UBERLLM_API_KEY` are unchanged.
+
 ## [0.3.1]
 
 ### Added

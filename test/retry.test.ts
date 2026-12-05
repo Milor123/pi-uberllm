@@ -17,13 +17,13 @@ import {
   type RetryDecisionInput,
 } from "../src/retry.ts";
 
-const MANAGED = ["uberllm", "uberllm-anthropic"] as const;
+const MANAGED = ["martllm-uber", "martllm-uber-anthropic"] as const;
 
 function input(overrides: Partial<RetryDecisionInput> = {}): RetryDecisionInput {
   return {
     outcome: "error",
     lastStatus: 503,
-    provider: "uberllm",
+    provider: "martllm-uber",
     managedProviders: MANAGED,
     attempts: 0,
     maxRetries: DEFAULT_MAX_RETRIES,

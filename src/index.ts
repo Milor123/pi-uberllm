@@ -1,16 +1,18 @@
 // MartLLM provider extension for Pi (@earendil-works/pi-coding-agent).
 //
 // MartLLM was called UberLLM until November 2026; the name, the package and the
-// `UBERLLM_API_KEY` variable keep the old spelling because existing installs,
-// saved sessions and model selections use it. The provider ids `uberllm` and
-// `uberllm-anthropic` are therefore stable on purpose: renaming them would
-// break every `defaultProvider` and saved session that names them.
+// `UBERLLM_API_KEY` variable keep the old spelling because existing installs
+// already set it. The provider ids are `martllm-uber` and
+// `martllm-uber-anthropic`: both spellings appear in each id, so `/model`
+// search finds the providers under either name. Renamed in 0.4.0 (they were
+// `uberllm`/`uberllm-anthropic`); sessions and defaults saved under the old
+// ids need their model re-picked once after updating.
 //
 // Registers MartLLM's live chat catalog as two Pi providers, read from
 // `GET https://api.martllm.com/v1/models` (public, no key required):
 //
-//   uberllm            OpenAI-compatible surface    https://api.martllm.com/v1
-//   uberllm-anthropic  Anthropic-compatible surface https://api.martllm.com
+//   martllm-uber            OpenAI-compatible surface    https://api.martllm.com/v1
+//   martllm-uber-anthropic  Anthropic-compatible surface https://api.martllm.com
 //
 // The split is not cosmetic. Anthropic-style prompt caching needs
 // `cache_control` markers on the request; Pi emits those itself on the
@@ -37,8 +39,8 @@ const MODELS_URL = `${API_ROOT}/v1/models`;
  */
 const KEY_ENV_LEGACY = "UBERLLM_API_KEY";
 const KEY_ENV_CURRENT = "MARTLLM_API_KEY";
-const OPENAI_PROVIDER_ID = "uberllm";
-const ANTHROPIC_PROVIDER_ID = "uberllm-anthropic";
+const OPENAI_PROVIDER_ID = "martllm-uber";
+const ANTHROPIC_PROVIDER_ID = "martllm-uber-anthropic";
 const MANAGED_PROVIDERS = [OPENAI_PROVIDER_ID, ANTHROPIC_PROVIDER_ID] as const;
 
 const REQUEST_TIMEOUT_MS = 15_000;

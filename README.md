@@ -11,19 +11,21 @@ maintain by hand.
 
 | Provider | MartLLM surface | Models |
 | --- | --- | --- |
-| `uberllm` | OpenAI-compatible — `https://api.martllm.com/v1` | every chat model MartLLM serves |
-| `uberllm-anthropic` | Anthropic-compatible — `https://api.martllm.com` | `anthropic/*` (Claude) |
+| `martllm-uber` | OpenAI-compatible — `https://api.martllm.com/v1` | every chat model MartLLM serves |
+| `martllm-uber-anthropic` | Anthropic-compatible — `https://api.martllm.com` | `anthropic/*` (Claude) |
 
 The catalog is refreshed at startup and on every new session, so models that
 appear or disappear on MartLLM's marketplace show up without restarting Pi.
 
 > **The name.** MartLLM was called UberLLM until November 2026. The package stays
 > `pi-uberllm` on npm and GitHub (that is the name installs already reference),
-> and the provider ids (`uberllm`, `uberllm-anthropic`) and the
-> `UBERLLM_API_KEY` variable keep the old spelling for the same reason: existing
-> installs, saved sessions and `defaultProvider` settings already use them, and
-> renaming them would break every one of them for no benefit. `MARTLLM_API_KEY`
-> is also accepted.
+> and the `UBERLLM_API_KEY` variable keeps the old spelling for the same
+> reason: existing installs already use it. `MARTLLM_API_KEY` is also accepted.
+> The provider ids were `uberllm`/`uberllm-anthropic` until 0.3.x; they are
+> `martllm-uber`/`martllm-uber-anthropic` since 0.4.0 — each id carries both
+> spellings so `/model` search finds them under either name. Sessions and
+> `defaultProvider` settings saved under the old ids need their model re-picked
+> once after updating.
 
 ## Install
 
@@ -40,7 +42,7 @@ pi install npm:pi-uberllm@0.3.0
 The git source works the same way:
 
 ```bash
-pi install git:github.com/Milor123/pi-uberllm@v0.3.1
+pi install git:github.com/Milor123/pi-uberllm@v0.4.0
 ```
 
 To try it for one invocation without adding it to your settings:
